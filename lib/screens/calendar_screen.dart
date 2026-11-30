@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_card.dart';
 
 const _weekdaysAr = ['س', 'ح', 'ن', 'ث', 'ر', 'خ', 'ج'];
 const _monthsAr = [
@@ -40,7 +41,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
     final cells = <Widget>[];
     for (int i = 0; i < startOffset; i++) {
-      cells.add(const SizedBox());
+      cells.add(SizedBox());
     }
     for (int d = 1; d <= daysInMonth; d++) {
       final date = DateTime(year, month, d);
@@ -67,13 +68,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
           month == widget.today.month &&
           d == widget.today.day;
       cells.add(Container(
-        margin: const EdgeInsets.all(2),
+        margin: EdgeInsets.all(2),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-              color: isToday ? AppColors.navy : AppColors.line,
+              color: isToday ? AppColors.primary : AppColors.line,
               width: isToday ? 2 : 1),
         ),
         child: Text('$d',
@@ -82,18 +83,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      padding: EdgeInsets.fromLTRB(16, 16, 16, 24),
       children: [
-        Card(
+        AppCard(padding: EdgeInsets.zero, 
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(16),
             child: Column(
               children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     IconButton(
-                      icon: const Icon(Icons.chevron_right),
+                      icon: Icon(Icons.chevron_right),
                       onPressed: () => setState(() {
                         month--;
                         if (month < 1) {
@@ -104,9 +105,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     ),
                     Text('${_monthsAr[month - 1]} $year',
                         style:
-                            const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                            TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                     IconButton(
-                      icon: const Icon(Icons.chevron_left),
+                      icon: Icon(Icons.chevron_left),
                       onPressed: () => setState(() {
                         month++;
                         if (month > 12) {
@@ -121,11 +122,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   crossAxisCount: 7,
                   shrinkWrap: true,
                   childAspectRatio: 1.6,
-                  physics: const NeverScrollableScrollPhysics(),
+                  physics: NeverScrollableScrollPhysics(),
                   children: _weekdaysAr
                       .map((w) => Center(
                           child: Text(w,
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontSize: 11,
                                   color: AppColors.muted,
                                   fontWeight: FontWeight.bold))))
@@ -134,11 +135,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 GridView.count(
                   crossAxisCount: 7,
                   shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
+                  physics: NeverScrollableScrollPhysics(),
                   children: cells,
                 ),
-                const SizedBox(height: 10),
-                const Wrap(
+                SizedBox(height: 10),
+                Wrap(
                   spacing: 12,
                   children: [
                     _LegendDot(color: AppColors.green, label: 'ممتاز'),
@@ -151,11 +152,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: 14),
         Row(
           children: [
             Expanded(child: _monthStat('$complete', 'يوم مكتمل')),
-            const SizedBox(width: 10),
+            SizedBox(width: 10),
             Expanded(child: _monthStat('$weak', 'أيام تحتاج اهتمام')),
           ],
         ),
@@ -164,7 +165,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   Widget _monthStat(String value, String label) => Container(
-        padding: const EdgeInsets.all(12),
+        padding: EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: AppColors.surface2,
           borderRadius: BorderRadius.circular(14),
@@ -173,8 +174,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            Text(label, style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+            Text(value, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            Text(label, style: TextStyle(fontSize: 11, color: AppColors.muted)),
           ],
         ),
       );
@@ -197,8 +198,8 @@ class _LegendDot extends StatelessWidget {
                 color: color,
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.line))),
-        const SizedBox(width: 5),
-        Text(label, style: const TextStyle(fontSize: 11)),
+        SizedBox(width: 5),
+        Text(label, style: TextStyle(fontSize: 11)),
       ],
     );
   }
