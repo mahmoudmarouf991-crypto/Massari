@@ -18,6 +18,8 @@ perms = [
     'android.permission.RECEIVE_BOOT_COMPLETED',
     'android.permission.VIBRATE',
     'android.permission.SCHEDULE_EXACT_ALARM',
+    'android.permission.ACCESS_FINE_LOCATION',
+    'android.permission.ACCESS_COARSE_LOCATION',
 ]
 add_perms = ''.join(
     f'    <uses-permission android:name="{p}"/>\n' for p in perms if p not in m)
