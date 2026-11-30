@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import '../models/extras.dart';
 import '../services/hijri_service.dart';
 import '../services/notification_service.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
 import 'calendar_screen.dart';
+import 'dua_screen.dart';
 import 'meds_screen.dart';
+import 'rahim_screen.dart';
 import 'reports_screen.dart';
 import 'settings_screen.dart';
 import 'today_screen.dart';
@@ -18,7 +21,15 @@ const _monthsAr = [
 class HomeShell extends StatefulWidget {
   final StorageService storage;
   final NotificationService notifications;
-  const HomeShell({super.key, required this.storage, required this.notifications});
+  final ThemeMode themeMode;
+  final ValueChanged<ThemeMode> onThemeChanged;
+  const HomeShell({
+    super.key,
+    required this.storage,
+    required this.notifications,
+    required this.themeMode,
+    required this.onThemeChanged,
+  });
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -42,18 +53,28 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final screens = [
-      TodayScreen(key: ValueKey('today$rebuildKey'), storage: widget.storage, today: today),
+      TodayScreen(
+        key: ValueKey('today$rebuildKey'),
+        storage: widget.storage,
+        notifications: widget.notifications,
+        today: today,
+        onLocationChanged: (_) {},
+      ),
       MedsScreen(
         key: ValueKey('meds$rebuildKey'),
         storage: widget.storage,
         notifications: widget.notifications,
         today: today,
       ),
+      RahimScreen(key: ValueKey('rahim$rebuildKey'), storage: widget.storage, today: today),
       ReportsScreen(key: ValueKey('reports$rebuildKey'), storage: widget.storage, today: today),
       CalendarScreen(key: ValueKey('cal$rebuildKey'), storage: widget.storage, today: today),
+      DuaScreen(key: ValueKey('dua$rebuildKey'), storage: widget.storage, today: today),
       SettingsScreen(
         key: ValueKey('settings$rebuildKey'),
         storage: widget.storage,
+        themeMode: widget.themeMode,
+        onThemeChanged: widget.onThemeChanged,
         onReset: () => setState(() => rebuildKey++),
       ),
     ];
@@ -61,6 +82,8 @@ class _HomeShellState extends State<HomeShell> {
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 84,
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
         title: Row(
           children: [
             Container(
@@ -68,27 +91,27 @@ class _HomeShellState extends State<HomeShell> {
               height: 34,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
+                gradient: LinearGradient(
                   colors: [AppColors.green, Color(0xFF137A4E)],
                   begin: Alignment.topRight,
                   end: Alignment.bottomLeft,
                 ),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Text('🕌', style: TextStyle(fontSize: 17)),
+              child: Text('🕌', style: TextStyle(fontSize: 17)),
             ),
-            const SizedBox(width: 10),
+            SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text('مساري',
+                  Text('مساري',
                       style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
                   Text(_gregLabel,
-                      style: const TextStyle(fontSize: 11.5, color: Color(0xFFDBE2F7))),
+                      style: TextStyle(fontSize: 11.5, color: Color(0xFFDBE2F7))),
                   Text(_hijriLabel,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 11, color: AppColors.gold, fontWeight: FontWeight.bold)),
                 ],
               ),
@@ -97,15 +120,17 @@ class _HomeShellState extends State<HomeShell> {
         ),
       ),
       body: IndexedStack(index: tabIndex, children: screens),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: tabIndex,
-        onTap: (i) => setState(() => tabIndex = i),
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home_outlined), label: 'اليوم'),
-          BottomNavigationBarItem(icon: Icon(Icons.medication_outlined), label: 'الأدوية'),
-          BottomNavigationBarItem(icon: Icon(Icons.bar_chart_outlined), label: 'التقارير'),
-          BottomNavigationBarItem(icon: Icon(Icons.calendar_month_outlined), label: 'التقويم'),
-          BottomNavigationBarItem(icon: Icon(Icons.settings_outlined), label: 'الإعدادات'),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: tabIndex,
+        onDestinationSelected: (i) => setState(() => tabIndex = i),
+        destinations: [
+          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'اليوم'),
+          NavigationDestination(icon: Icon(Icons.medication_outlined), selectedIcon: Icon(Icons.medication), label: 'الأدوية'),
+          NavigationDestination(icon: Icon(Icons.favorite_outline), selectedIcon: Icon(Icons.favorite), label: 'الرحم'),
+          NavigationDestination(icon: Icon(Icons.bar_chart_outlined), selectedIcon: Icon(Icons.bar_chart), label: 'التقارير'),
+          NavigationDestination(icon: Icon(Icons.calendar_month_outlined), selectedIcon: Icon(Icons.calendar_month), label: 'التقويم'),
+          NavigationDestination(icon: Icon(Icons.auto_stories_outlined), selectedIcon: Icon(Icons.auto_stories), label: 'الأذكار'),
+          NavigationDestination(icon: Icon(Icons.settings_outlined), selectedIcon: Icon(Icons.settings), label: 'الإعدادات'),
         ],
       ),
     );
