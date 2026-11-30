@@ -82,7 +82,7 @@ class PrayerTimesService {
     return PrayerTime(hour, minute);
   }
 
-  static DayPrayerTimes compute(DateTime date, double lat, double lng, int tz) {
+  static DayPrayerTimes compute(DateTime date, double lat, double lng, double tz) {
     final jd = _julianDate(date.year, date.month, date.day);
     final pos = _sunPosition(jd);
     final dhuhr = 12 + tz - lng / 15 - pos.eqt;
