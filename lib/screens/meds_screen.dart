@@ -3,6 +3,7 @@ import '../models/reminder.dart';
 import '../services/notification_service.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_card.dart';
 import '../widgets/reminder_sheet.dart';
 
 class MedsScreen extends StatefulWidget {
@@ -70,11 +71,11 @@ class _MedsScreenState extends State<MedsScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('حذف التذكير'),
+        title: Text('حذف التذكير'),
         content: Text('حذف تذكير "${r.name}"؟'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('حذف')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('إلغاء')),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text('حذف')),
         ],
       ),
     );
@@ -98,29 +99,29 @@ class _MedsScreenState extends State<MedsScreen> {
     final all = [...reminders]..sort((a, b) => a.minutesOfDay.compareTo(b.minutesOfDay));
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      padding: EdgeInsets.fromLTRB(16, 16, 16, 24),
       children: [
-        Card(
+        AppCard(padding: EdgeInsets.zero, 
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
                   children: [
-                    const Text('💊', style: TextStyle(fontSize: 18)),
-                    const SizedBox(width: 8),
-                    const Text('جرعات اليوم',
+                    Text('💊', style: TextStyle(fontSize: 18)),
+                    SizedBox(width: 8),
+                    Text('جرعات اليوم',
                         style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-                    const Spacer(),
+                    Spacer(),
                     Text('$doneCount / ${todays.length}',
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontWeight: FontWeight.bold, color: AppColors.green)),
                   ],
                 ),
-                const SizedBox(height: 10),
+                SizedBox(height: 10),
                 if (todays.isEmpty)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(vertical: 12),
                     child: Center(
                       child: Text('مفيش جرعات النهارده. أضف أول تذكير ⬇️',
@@ -145,7 +146,7 @@ class _MedsScreenState extends State<MedsScreen> {
                     ),
                     subtitle: Text(
                       r.note.isEmpty ? r.timeLabel : '${r.timeLabel} · ${r.note}',
-                      style: const TextStyle(fontSize: 12),
+                      style: TextStyle(fontSize: 12),
                     ),
                   );
                 }),
@@ -153,14 +154,14 @@ class _MedsScreenState extends State<MedsScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 14),
-        Card(
+        SizedBox(height: 14),
+        AppCard(padding: EdgeInsets.zero, 
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Row(
+                Row(
                   children: [
                     Text('⏰', style: TextStyle(fontSize: 18)),
                     SizedBox(width: 8),
@@ -168,14 +169,14 @@ class _MedsScreenState extends State<MedsScreen> {
                         style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                   ],
                 ),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 ...all.map((r) => ListTile(
                       contentPadding: EdgeInsets.zero,
                       onTap: () => _addOrEdit(r),
                       title: Text('${r.type.emoji} ${r.name}',
-                          style: const TextStyle(fontWeight: FontWeight.bold)),
+                          style: TextStyle(fontWeight: FontWeight.bold)),
                       subtitle: Text('${r.timeLabel} · ${r.daysLabel}',
-                          style: const TextStyle(fontSize: 12)),
+                          style: TextStyle(fontSize: 12)),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -185,37 +186,37 @@ class _MedsScreenState extends State<MedsScreen> {
                             onChanged: (v) => _toggleEnabled(r, v),
                           ),
                           IconButton(
-                            icon: const Icon(Icons.delete_outline, color: AppColors.red),
+                            icon: Icon(Icons.delete_outline, color: AppColors.red),
                             onPressed: () => _delete(r),
                           ),
                         ],
                       ),
                     )),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 OutlinedButton.icon(
                   onPressed: () => _addOrEdit(),
-                  icon: const Icon(Icons.add),
-                  label: const Text('إضافة تذكير جديد'),
+                  icon: Icon(Icons.add),
+                  label: Text('إضافة تذكير جديد'),
                   style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    padding: EdgeInsets.symmetric(vertical: 13),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 TextButton.icon(
                   onPressed: () async {
                     await widget.notifications.requestPermissions();
                     await widget.notifications.showTest();
                   },
-                  icon: const Icon(Icons.notifications_active_outlined),
-                  label: const Text('إرسال إشعار تجريبي'),
+                  icon: Icon(Icons.notifications_active_outlined),
+                  label: Text('إرسال إشعار تجريبي'),
                 ),
               ],
             ),
           ),
         ),
-        const SizedBox(height: 12),
-        const Text(
+        SizedBox(height: 12),
+        Text(
           'التطبيق بيفكّرك بالمواعيد اللي أنت بتحددها بس، ومش بيدّي نصايح علاجية. '
           'التزم بجرعات طبيبك أو الصيدلي.',
           style: TextStyle(fontSize: 11.5, color: AppColors.muted),
