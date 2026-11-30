@@ -10,7 +10,7 @@ Future<PrayerStatus?> showPrayerSheet(
 }) {
   return showModalBottomSheet<PrayerStatus?>(
     context: context,
-    shape: const RoundedRectangleBorder(
+    shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
     ),
     builder: (ctx) {
@@ -21,7 +21,7 @@ Future<PrayerStatus?> showPrayerSheet(
             final isSel = selected == s;
             return ListTile(
               leading: Icon(icon, color: isSel ? AppColors.green : AppColors.muted),
-              title: Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
+              title: Text(label, style: TextStyle(fontWeight: FontWeight.bold)),
               trailing: Container(
                 width: 20,
                 height: 20,
@@ -38,7 +38,7 @@ Future<PrayerStatus?> showPrayerSheet(
 
           return SafeArea(
             child: Padding(
-              padding: const EdgeInsets.all(18),
+              padding: EdgeInsets.all(18),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -46,10 +46,10 @@ Future<PrayerStatus?> showPrayerSheet(
                     children: [
                       Text(prayerName,
                           style:
-                              const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                      const Spacer(),
+                              TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                      Spacer(),
                       IconButton(
-                        icon: const Icon(Icons.close),
+                        icon: Icon(Icons.close),
                         onPressed: () => Navigator.pop(ctx, current),
                       ),
                     ],
@@ -58,18 +58,18 @@ Future<PrayerStatus?> showPrayerSheet(
                   option(PrayerStatus.fardi, 'فردي', Icons.person),
                   option(PrayerStatus.qada, 'قضاء', Icons.schedule),
                   option(PrayerStatus.lam, 'لم أصل', Icons.close),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8),
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton(
                       style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.navy,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        backgroundColor: AppColors.primary,
+                        padding: EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14)),
                       ),
                       onPressed: () => Navigator.pop(ctx, selected),
-                      child: const Text('حفظ'),
+                      child: Text('حفظ'),
                     ),
                   ),
                 ],
