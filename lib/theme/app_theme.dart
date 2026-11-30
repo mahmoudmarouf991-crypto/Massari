@@ -1,49 +1,46 @@
 import 'package:flutter/material.dart';
 
-/// ألوان وتصميم التطبيق - مطابقة لنسخة الويب
+/// ألوان التطبيق (ديناميكية: فاتح/داكن). متستخدمش const مع الألوان دي.
 class AppColors {
-  static const navy = Color(0xFF101C3D);
-  static const navy2 = Color(0xFF1B2B56);
-  static const bg = Color(0xFFEEF1F7);
-  static const surface = Color(0xFFFFFFFF);
-  static const surface2 = Color(0xFFF5F7FB);
-  static const ink = Color(0xFF101C3D);
-  static const inkSoft = Color(0xFF5B6684);
-  static const muted = Color(0xFF93A0BD);
-  static const line = Color(0xFFE4E8F2);
-  static const green = Color(0xFF1FA971);
-  static const greenSoft = Color(0xFFE3F7EE);
-  static const amber = Color(0xFFE2933B);
-  static const red = Color(0xFFDF5A5A);
-  static const blue = Color(0xFF3F7DE0);
-  static const gold = Color(0xFFC9A24A);
-  static const purple = Color(0xFF8B6FD8);
+  static bool dark = false;
+
+  static Color get navy => const Color(0xFF101C3D);
+  static Color get primary => dark ? const Color(0xFF2B4A9B) : const Color(0xFF101C3D);
+  static Color get bg => dark ? const Color(0xFF0B1226) : const Color(0xFFEEF1F7);
+  static Color get surface => dark ? const Color(0xFF121B39) : const Color(0xFFFFFFFF);
+  static Color get surface2 => dark ? const Color(0xFF0F1730) : const Color(0xFFF5F7FB);
+  static Color get ink => dark ? const Color(0xFFEEF1FB) : const Color(0xFF101C3D);
+  static Color get inkSoft => dark ? const Color(0xFFAAB3D0) : const Color(0xFF5B6684);
+  static Color get muted => dark ? const Color(0xFF6F7AA0) : const Color(0xFF93A0BD);
+  static Color get line => dark ? const Color(0xFF22304F) : const Color(0xFFE4E8F2);
+  static Color get green => const Color(0xFF1FA971);
+  static Color get greenSoft => dark ? const Color(0xFF12301F) : const Color(0xFFE3F7EE);
+  static Color get amber => const Color(0xFFE2933B);
+  static Color get red => const Color(0xFFDF5A5A);
+  static Color get blue => const Color(0xFF3F7DE0);
+  static Color get gold => const Color(0xFFC9A24A);
+  static Color get purple => const Color(0xFF8B6FD8);
 }
 
 class AppTheme {
-  static ThemeData light() {
+  static ThemeData light() => _build(Brightness.light);
+  static ThemeData dark() => _build(Brightness.dark);
+
+  static ThemeData _build(Brightness b) {
+    final isDark = b == Brightness.dark;
+    final bg = isDark ? const Color(0xFF0B1226) : const Color(0xFFEEF1F7);
+    final surface = isDark ? const Color(0xFF121B39) : const Color(0xFFFFFFFF);
     return ThemeData(
       useMaterial3: true,
-      scaffoldBackgroundColor: AppColors.bg,
+      brightness: b,
+      scaffoldBackgroundColor: bg,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: AppColors.green,
-        primary: AppColors.navy,
-        secondary: AppColors.green,
-        surface: AppColors.surface,
-      ),
-      cardColor: AppColors.surface,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.navy,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        centerTitle: false,
-      ),
-      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-        backgroundColor: AppColors.surface,
-        selectedItemColor: AppColors.green,
-        unselectedItemColor: AppColors.muted,
-        type: BottomNavigationBarType.fixed,
-        showUnselectedLabels: true,
+        seedColor: const Color(0xFF1FA971),
+        brightness: b,
+      ).copyWith(surface: surface),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: surface,
+        modalBackgroundColor: surface,
       ),
     );
   }
