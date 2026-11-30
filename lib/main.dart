@@ -11,9 +11,16 @@ Future<void> main() async {
   runApp(MasariApp(notifications: notifications));
 }
 
-class MasariApp extends StatelessWidget {
+class MasariApp extends StatefulWidget {
   final NotificationService notifications;
   const MasariApp({super.key, required this.notifications});
+
+  @override
+  State<MasariApp> createState() => _MasariAppState();
+}
+
+class _MasariAppState extends State<MasariApp> {
+  ThemeMode themeMode = ThemeMode.system;
 
   @override
   Widget build(BuildContext context) {
@@ -21,20 +28,35 @@ class MasariApp extends StatelessWidget {
       title: 'مساري',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: themeMode,
       builder: (context, child) {
+        // نظبط الألوان الديناميكية حسب الوضع الحالي
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        AppColors.dark = isDark;
         return Directionality(
           textDirection: TextDirection.rtl,
           child: child!,
         );
       },
-      home: _Bootstrap(notifications: notifications),
+      home: _Bootstrap(
+        notifications: widget.notifications,
+        themeMode: themeMode,
+        onThemeChanged: (m) => setState(() => themeMode = m),
+      ),
     );
   }
 }
 
 class _Bootstrap extends StatefulWidget {
   final NotificationService notifications;
-  const _Bootstrap({required this.notifications});
+  final ThemeMode themeMode;
+  final ValueChanged<ThemeMode> onThemeChanged;
+  const _Bootstrap({
+    required this.notifications,
+    required this.themeMode,
+    required this.onThemeChanged,
+  });
 
   @override
   State<_Bootstrap> createState() => _BootstrapState();
@@ -51,8 +73,10 @@ class _BootstrapState extends State<_Bootstrap> {
 
   Future<StorageService> _load() async {
     final storage = await StorageService.create();
-    // إعادة جدولة كل التذكيرات عند كل فتح للتطبيق
+    // إعادة جدولة كل التذكيرات ومواقيت الصلاة عند كل فتح للتطبيق
     await widget.notifications.rescheduleAll(storage.getReminders());
+    await widget.notifications.schedulePrayerTimes(
+        storage.getLocation(), storage.getPrayerReminders());
     return storage;
   }
 
@@ -62,12 +86,17 @@ class _BootstrapState extends State<_Bootstrap> {
       future: _future,
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
-          return const Scaffold(
-            backgroundColor: AppColors.navy,
+          return Scaffold(
+            backgroundColor: AppColors.primary,
             body: Center(child: CircularProgressIndicator(color: Colors.white)),
           );
         }
-        return HomeShell(storage: snapshot.data!, notifications: widget.notifications);
+        return HomeShell(
+          storage: snapshot.data!,
+          notifications: widget.notifications,
+          themeMode: widget.themeMode,
+          onThemeChanged: widget.onThemeChanged,
+        );
       },
     );
   }
